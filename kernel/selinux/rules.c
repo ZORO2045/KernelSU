@@ -133,6 +133,16 @@ static void *__serialize_policydb(struct policydb *db, size_t *len)
 		written = capacity - fp.len;
 		if (!ret) {
 			fixup_policydb_netlink_config(db, data, written); // ^^
+			// policydb_write() drops these, see ksu_dup_sepolicy
+			u32 *config = (u32 *)((uintptr_t)data + 20);
+#ifdef POLICYDB_CONFIG_ANDROID_NETLINK_ROUTE
+			if (db->android_netlink_route)
+				*config |= cpu_to_le32(POLICYDB_CONFIG_ANDROID_NETLINK_ROUTE);
+#endif
+#ifdef POLICYDB_CONFIG_ANDROID_NETLINK_GETNEIGH
+			if (db->android_netlink_getneigh)
+				*config |= cpu_to_le32(POLICYDB_CONFIG_ANDROID_NETLINK_GETNEIGH);
+#endif
 			*len = written;
 			return data;
 		}
@@ -786,6 +796,7 @@ static int handle_sepolicy_fn(void *data)
 
 		cmd_index++;
 	}
+	ret = 0;
 
 out:
 	*(int *)(ctx->ctx_success_cmd_count) = success_cmd_count;
