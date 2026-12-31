@@ -146,9 +146,8 @@ static bool is_redundant_avtab_node(struct avtab_node *node)
 	return node->datum.u.data == 0U;
 }
 
-// 4.1, https://github.com/torvalds/linux/commit/ba39db6e0519aa8362dbda6523ceb69349a18dc3
-// 5.1, https://github.com/torvalds/linux/commit/acdf52d97f824019888422842757013b37441dd1
-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 1, 0) || LINUX_VERSION_CODE >= KERNEL_VERSION(5, 1, 0) || defined(KSU_TYPE_VAL_TO_STRUCT) || defined(KSU_TYPE_VAL_TO_STRUCT_ARRAY)
+// https://github.com/torvalds/linux/commit/acdf52d97f824019888422842757013b37441dd1
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 1, 0) || defined(KSU_TYPE_VAL_TO_STRUCT) || defined(KSU_TYPE_VAL_TO_STRUCT_ARRAY)
 static inline struct avtab_node *avtab_get_slot(struct avtab *ab, int i)
 {
 	// htable is **, struct avtab_node **htable;
